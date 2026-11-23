@@ -20,7 +20,7 @@ age = "latest"
 sops = "3.13.1"
 
 "github:postfinance/topf" = "v0.6.0"
-talosctl = "1.13.4"
+talosctl = "1.14.6"
 
 kubectl = "1.36.2"
 

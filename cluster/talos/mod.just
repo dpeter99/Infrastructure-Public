@@ -25,3 +25,8 @@ diff:
 [group('talos')]
 render:
     topf render --output ./rendered
+
+[doc('Upgrade Talos / extensions on all nodes')]
+[group('talos')]
+upgrade *args:
+    topf upgrade {{ args }}    
