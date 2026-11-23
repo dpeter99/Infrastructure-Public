@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ./envoy.yaml
   - ./envoy-internal.yaml
+  - ./certificate.yaml
