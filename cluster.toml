@@ -34,3 +34,13 @@ addr = "10.90.2.100"
 [gateways]
 
 internal = "10.96.0.100"
+
+[onepassword]
+# Vault that External Secrets reads from.
+vault = "aper-cluster"
+# Service account token for that vault; read at bootstrap, never stored here.
+op_token = "op://Private/Aper-Cluster-ESO_Service-Account/credential"
+
+[backup]
+# Backblaze B2 region, from the bucket's endpoint (e.g. eu-central-003).
+region = "eu-central-003"

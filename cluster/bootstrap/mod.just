@@ -13,7 +13,7 @@ talos: talos-secret talos-apply talos-talosconfig talos-kubeconfig
 # artifact and takes over the helmfile-installed releases.
 [doc('Bootstrap the core apps')]
 [group('bootstrap')]
-apps: apps-namespaces apps-secrets apps-crds apps-helm
+apps: apps-namespaces apps-secrets onepassword apps-crds apps-helm
 
 
 [private]
@@ -82,6 +82,20 @@ apps-secrets:
         fi
     done
 
+
+# The one secret External Secrets can't fetch for itself. Piped straight from
+# 1Password, so it never lands on disk.
+[doc('Apply the 1Password service account token for External Secrets')]
+[group('bootstrap')]
+onepassword:
+    just log info "Applying 1Password token" stage "{{ recipe_name() }}"
+    ref="$(yq -p toml -o yaml '.onepassword.op_token' "{{ justfile_dir() }}/cluster.toml")"
+    kubectl create namespace external-secrets --dry-run=client -o yaml \
+        | kubectl apply --server-side --filename -
+    op read --no-newline "$ref" \
+        | kubectl --namespace external-secrets create secret generic onepassword-token \
+            --from-file=token=/dev/stdin --dry-run=client -o yaml \
+        | kubectl apply --server-side --filename -
 
 
 [private]
