@@ -12,6 +12,10 @@ spec:
   interval: 1h
   path: ./apps/system-longhorn/longhorn/app
   prune: true
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
   sourceRef:
     kind: OCIRepository
     name: flux-system
