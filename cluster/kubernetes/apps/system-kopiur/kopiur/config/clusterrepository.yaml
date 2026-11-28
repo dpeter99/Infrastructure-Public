@@ -1,0 +1,23 @@
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: ClusterRepository
+metadata:
+  name: b2
+spec:
+  backend:
+    b2:
+      bucket: ${KOPIUR_B2_BUCKET}
+      prefix: kopia/
+      auth:
+        secretRef:
+          name: kopiur-b2
+          namespace: system-kopiur
+  encryption:
+    passwordSecretRef:
+      name: kopiur-b2
+      key: KOPIA_PASSWORD
+      namespace: system-kopiur
+  create:
+    enabled: true
+  allowedNamespaces:
+    all: true
