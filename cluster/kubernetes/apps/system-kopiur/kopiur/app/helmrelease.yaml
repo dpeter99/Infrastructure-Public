@@ -21,3 +21,18 @@ spec:
     features:
       credentialProjection:
         enabled: true
+      kopiaUi:
+        enabled: true
+    ui:
+      enabled: true
+      auth:
+        anonymous:
+          enabled: true
+          user: lan-admin
+          groups:
+            - kopiur-admins
+      rbac:
+        bindings:
+          - role: user
+            groups:
+              - kopiur-admins

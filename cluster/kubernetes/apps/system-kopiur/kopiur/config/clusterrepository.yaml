@@ -22,4 +22,13 @@ spec:
   allowedNamespaces:
     all: true
   credentialProjection:
-    allowed: true    
+    allowed: true
+  server:
+    namespace: system-kopiur
+    readOnly: true
+    auth:
+      generate:
+        username: kopia
+    service:
+      type: ClusterIP
+      port: 51515
