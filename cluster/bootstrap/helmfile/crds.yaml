@@ -20,7 +20,7 @@ bases:
 
 releases:
   - name: envoy-gateway
-    namespace: network
+    namespace: system-network
     inherit:
       - template: default
 

@@ -46,7 +46,7 @@ talos-kubeconfig:
 
 
 
-# Namespaces are owned by Flux (kubernetes/apps/<ns>/namespace.yaml); they
+# Namespaces are owned by Flux (kubernetes/system/<ns>/namespace.yaml); they
 # are pre-created here so the bootstrap secrets and helm releases have a home.
 [private]
 apps-namespaces:
@@ -90,10 +90,10 @@ apps-secrets:
 onepassword:
     just log info "Applying 1Password token" stage "{{ recipe_name() }}"
     ref="$(yq -p toml -o yaml '.onepassword.op_token' "{{ justfile_dir() }}/cluster.toml")"
-    kubectl create namespace external-secrets --dry-run=client -o yaml \
+    kubectl create namespace system-external-secrets --dry-run=client -o yaml \
         | kubectl apply --server-side --filename -
     op read --no-newline "$ref" \
-        | kubectl --namespace external-secrets create secret generic onepassword-token \
+        | kubectl --namespace system-external-secrets create secret generic onepassword-token \
             --from-file=token=/dev/stdin --dry-run=client -o yaml \
         | kubectl apply --server-side --filename -
 

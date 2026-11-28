@@ -20,7 +20,7 @@ spec:
         - "{{  .Release.Name }}.${SECRET_DOMAIN}"
       parentRefs:
         - name: envoy-internal
-          namespace: network
+          namespace: system-network
     monitoring:
       serviceMonitor:
         enabled: true

@@ -8,7 +8,7 @@ spec:
     - "home.${SECRET_DOMAIN}"
   parentRefs:
     - name: envoy-internal
-      namespace: network
+      namespace: system-network
       sectionName: https
   rules:
     - backendRefs:
