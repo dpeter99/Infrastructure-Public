@@ -11,3 +11,4 @@ resources:
   - ./echo/ks.yaml
   - ./memos/ks.yaml
   - ./backups/ks.yaml
+  - ./homepage/ks.yaml
