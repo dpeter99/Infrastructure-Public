@@ -10,3 +10,4 @@ resources:
   - ./namespace.yaml
   - ./echo/ks.yaml
   - ./memos/ks.yaml
+  - ./backups/ks.yaml

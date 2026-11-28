@@ -4,6 +4,7 @@ config/.sops.yaml
 kubeconfig
 talosconfig
 /.out
+/.krew
 /deploy.key
 /deploy.key.pub
 /flux-webhook-token.txt

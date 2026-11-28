@@ -21,3 +21,5 @@ spec:
     enabled: true
   allowedNamespaces:
     all: true
+  credentialProjection:
+    allowed: true    

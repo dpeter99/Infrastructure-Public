@@ -3,6 +3,12 @@ SOPS_CONFIG = "{{config_root}}/config/.sops.yaml"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 KUBECONFIG = "{{config_root}}/kubeconfig"
 TALOSCONFIG = "{{config_root}}/talosconfig"
+# kubectl plugins live in the repo, not ~/.krew
+KREW_ROOT = "{{config_root}}/.krew"
+_.path = ["{{config_root}}/.krew/bin"]
+
+[plugins]
+krew = "https://github.com/soupglasses/mise-krew"
 
 
 [tools]
@@ -23,6 +29,8 @@ sops = "3.13.1"
 talosctl = "1.14.6"
 
 kubectl = "1.36.2"
+"krew:tree" = "latest"
+"krew:kopiur" = "latest"
 
 helm = "4.2.4"
 helmfile = "1.7.4"

@@ -6,6 +6,8 @@ metadata:
 spec:
   interval: 1h
   path: ./apps/default/memos/app
+  dependsOn:
+    - name: backups
   postBuild:
     substituteFrom:
       - name: cluster-secrets

@@ -1,0 +1,23 @@
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: backups
+spec:
+  source:
+    fromPolicy:
+      name: backups
+      offset: 0
+  target:
+    populator: {}
+  policy:
+    onMissingSnapshot: Continue
+    waitTimeout: 5m
+  credentialProjection:
+    enabled: true
+  mover:
+    privilegedMode: true
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false

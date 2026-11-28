@@ -1,0 +1,17 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: backups
+spec:
+  dependsOn:
+    - name: kopiur-config
+      namespace: system-kopiur
+  interval: 1h
+  path: ./apps/default/backups/app
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: default
