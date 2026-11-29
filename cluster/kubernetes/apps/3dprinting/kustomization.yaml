@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: 3dprinting
+
+components:
+  - ../../components/common
+
+resources:
+  - ./namespace.yaml
+  - ./backups/ks.yaml
+  - ./spoolman/ks.yaml
