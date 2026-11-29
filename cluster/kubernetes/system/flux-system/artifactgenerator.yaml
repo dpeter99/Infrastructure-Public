@@ -1,0 +1,48 @@
+# One ExternalArtifact per apps/<namespace>/<app> and system/<namespace>/<app>
+# folder, so a push only reconciles the apps whose files changed.
+# Each artifact also holds components/, because backups/app uses kopiur-backups.
+# A namespace name cannot contain a dot, so "<app>.<namespace>" is unique, and
+# no namespace appears in both trees. A duplicate name would stall the generator.
+
+---
+apiVersion: source.extensions.fluxcd.io/v1beta1
+kind: ArtifactGenerator
+metadata:
+  name: apps
+spec:
+  sources:
+    - alias: repo
+      kind: OCIRepository
+      name: flux-system
+  pathPattern: "@repo/apps/{namespace}/{app}"
+  artifacts:
+    - name: "{app}"
+      namespace: "{namespace}"
+      originRevision: "@repo"
+      copy:
+        - from: "@repo/apps/{namespace}/{app}/**"
+          to: "@artifact/apps/{namespace}/{app}/"
+        - from: "@repo/components/**"
+          to: "@artifact/components/"
+          optional: true
+---
+apiVersion: source.extensions.fluxcd.io/v1beta1
+kind: ArtifactGenerator
+metadata:
+  name: system
+spec:
+  sources:
+    - alias: repo
+      kind: OCIRepository
+      name: flux-system
+  pathPattern: "@repo/system/{namespace}/{app}"
+  artifacts:
+    - name: "{app}"
+      namespace: "{namespace}"
+      originRevision: "@repo"
+      copy:
+        - from: "@repo/system/{namespace}/{app}/**"
+          to: "@artifact/system/{namespace}/{app}/"
+        - from: "@repo/components/**"
+          to: "@artifact/components/"
+          optional: true
