@@ -19,6 +19,7 @@ spec:
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       # Flux reconciles the OCI artifact produced by `just push`, which is the
       # rendered kubernetes/ tree. Paths below are relative to that tree.
       # Always track `latest` so the rendered manifests never depend on which
@@ -49,4 +50,15 @@ spec:
                 value: --watch-configs-label-selector=owner!=helm
             target:
               kind: Deployment
-              name: (helm-controller|kustomize-controller)              
+              name: (helm-controller|kustomize-controller)          
+          - # Increase the number of workers
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --concurrent=10
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --requeue-dependency=5s
+            target:
+              kind: Deployment
+              name: (helm-controller|source-controller)        
