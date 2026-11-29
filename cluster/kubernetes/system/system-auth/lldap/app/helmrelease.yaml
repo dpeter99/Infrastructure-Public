@@ -1,0 +1,93 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: lldap
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: lldap
+  values:
+    controllers:
+      lldap:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lldap/lldap
+              tag: v0.6.3-alpine-rootless@sha256:ba2c50930ea998eefd5454aa678a7977448019248b1827da87d330df0b71c284
+            env:
+              TZ: Etc/UTC
+              LLDAP_HTTP_PORT: &http 17170
+              LLDAP_LDAP_PORT: &ldap 3890
+              LLDAP_HTTP_URL: "https://lldap.${SECRET_DOMAIN}"
+              LLDAP_LDAP_BASE_DN: "dc=aper-lab,dc=com"
+              LLDAP_DATABASE_URL: "sqlite:///data/users.db?mode=rwc"
+            envFrom:
+              - secretRef:
+                  name: lldap
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 50Mi
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *http
+          ldap:
+            port: *ldap
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: LLDAP
+          gethomepage.dev/group: Cluster
+          gethomepage.dev/icon: lldap.png
+          gethomepage.dev/description: Users and groups
+          gethomepage.dev/href: "https://lldap.${SECRET_DOMAIN}"
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=lldap"
+        hostnames:
+          - "lldap.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: system-network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *http
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: longhorn
+        retain: true
+        labels:
+          backup: kopiur
+        dataSourceRef:
+          apiGroup: kopiur.home-operations.com
+          kind: Restore
+          name: backups
+        globalMounts:
+          - path: /data
