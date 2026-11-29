@@ -8,8 +8,8 @@ spec:
   path: ./apps/media/media-nfs/app
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: media-nfs
+    namespace: media
   targetNamespace: media
   wait: true

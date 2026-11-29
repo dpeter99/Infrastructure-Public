@@ -13,5 +13,6 @@ spec:
     - name: coredns
   wait: false
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: metrics-server
+    namespace: kube-system

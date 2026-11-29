@@ -13,9 +13,9 @@ spec:
   path: ./system/system-external-secrets/external-secrets/app
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: external-secrets
+    namespace: system-external-secrets
   targetNamespace: system-external-secrets
 
 ---
@@ -38,7 +38,7 @@ spec:
   path: ./system/system-external-secrets/external-secrets/config
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: external-secrets
+    namespace: system-external-secrets
   targetNamespace: system-external-secrets

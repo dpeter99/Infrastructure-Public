@@ -18,9 +18,9 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cert-manager
+    namespace: system-cert-manager
   targetNamespace: system-cert-manager
 
 ---
@@ -48,7 +48,7 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cert-manager
+    namespace: system-cert-manager
   targetNamespace: system-cert-manager

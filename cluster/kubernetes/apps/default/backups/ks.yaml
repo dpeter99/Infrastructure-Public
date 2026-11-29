@@ -11,7 +11,7 @@ spec:
   path: ./apps/default/backups/app
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: backups
+    namespace: default
   targetNamespace: default

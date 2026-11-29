@@ -15,5 +15,6 @@ spec:
       - name: cluster-secrets
         kind: Secret
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: cilium
+    namespace: kube-system

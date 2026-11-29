@@ -13,5 +13,6 @@ spec:
     - name: cilium
   wait: false
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: coredns
+    namespace: kube-system

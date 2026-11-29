@@ -16,8 +16,8 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: lldap
+    namespace: system-auth
   targetNamespace: system-auth
   wait: false

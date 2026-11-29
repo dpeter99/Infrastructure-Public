@@ -17,5 +17,6 @@ spec:
     - name: coredns
   wait: false
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: envoy-gateway
+    namespace: system-network

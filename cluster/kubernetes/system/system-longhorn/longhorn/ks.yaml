@@ -17,8 +17,8 @@ spec:
       - name: cluster-secrets
         kind: Secret
   sourceRef:
-    kind: OCIRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: longhorn
+    namespace: system-longhorn
   targetNamespace: system-longhorn
   timeout: 20m
