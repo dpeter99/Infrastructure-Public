@@ -12,7 +12,7 @@ spec:
     populator: {}
   policy:
     onMissingSnapshot: Continue
-    waitTimeout: 5m
+    waitTimeout: 2m
   credentialProjection:
     enabled: true
   mover:
