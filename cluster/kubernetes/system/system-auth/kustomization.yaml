@@ -8,3 +8,4 @@ resources:
   - ./namespace.yaml
   - ./backups/ks.yaml
   - ./lldap/ks.yaml
+  - ./authelia/ks.yaml

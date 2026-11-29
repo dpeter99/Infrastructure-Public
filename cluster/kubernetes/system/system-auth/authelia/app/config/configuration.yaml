@@ -1,0 +1,34 @@
+---
+
+log:
+  level: info
+
+storage:
+  encryption_key: {{ secret "/secrets/authelia/STORAGE_ENCRYPTION_KEY" | msquote }}
+  local:
+    path: /config/db.sqlite3
+
+authentication_backend:
+  ldap:
+    implementation: lldap
+    address: ldap://lldap.system-auth.svc.cluster.local:3890
+    base_dn: dc=aper-lab,dc=com
+    user: uid=authelia,ou=people,dc=aper-lab,dc=com
+    password: {{ secret "/secrets/authelia/LDAP_PASSWORD" | msquote }}
+
+access_control:
+  default_policy: one_factor
+
+session:
+  secret: {{ secret "/secrets/authelia/SESSION_SECRET" | msquote }}
+  cookies:
+    - domain: "${SECRET_DOMAIN}"
+      authelia_url: "https://auth.${SECRET_DOMAIN}"
+
+identity_validation:
+  reset_password:
+    jwt_secret: {{ secret "/secrets/authelia/RESET_PASSWORD_JWT_SECRET" | msquote }}
+
+notifier:
+  filesystem:
+    filename: /config/notification.txt

@@ -1,0 +1,36 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authelia
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: authelia
+  values:
+    image:
+      registry: ghcr.io
+      repository: authelia/authelia
+      tag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
+    pod:
+      kind: Deployment
+      strategy:
+        type: Recreate
+      securityContext:
+        container:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+        pod:
+          fsGroup: 1000
+    configMap:
+      existingConfigMap: authelia-config
+    secret:
+      disabled: true
+      existingSecret: authelia
+      additionalSecrets:
+        authelia: {}
+    persistence:
+      enabled: true
+      existingClaim: authelia
