@@ -12,5 +12,6 @@ configMapGenerator:
   - name: authelia-config
     files:
       - ./config/configuration.yaml
+      - ./config/oidc.yaml
 generatorOptions:
   disableNameSuffixHash: true

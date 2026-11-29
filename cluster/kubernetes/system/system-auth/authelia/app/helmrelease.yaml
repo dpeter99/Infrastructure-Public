@@ -15,6 +15,9 @@ spec:
       tag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
     pod:
       kind: Deployment
+      annotations:
+        # Roll Authelia when authelia-config or the authelia Secret changes
+        reloader.stakater.com/auto: "true"
       strategy:
         type: Recreate
       securityContext:
@@ -24,8 +27,23 @@ spec:
           runAsGroup: 1000
         pod:
           fsGroup: 1000
+      # Extra config files from authelia-config, merged via configMap.extraConfigs
+      extraVolumes:
+        - name: config-oidc
+          configMap:
+            name: authelia-config
+            items:
+              - key: oidc.yaml
+                path: oidc.yaml
+      extraVolumeMounts:
+        - name: config-oidc
+          mountPath: /configuration.oidc.yaml
+          subPath: oidc.yaml
+          readOnly: true
     configMap:
       existingConfigMap: authelia-config
+      extraConfigs:
+        - /configuration.oidc.yaml
     secret:
       disabled: true
       existingSecret: authelia

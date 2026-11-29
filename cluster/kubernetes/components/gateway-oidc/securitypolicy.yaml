@@ -1,0 +1,22 @@
+---
+# Envoy logs users in through Authelia for every HTTPRoute in this namespace
+# labelled auth=oidc. Authelia's client policy allows only the client's group.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: gateway-oidc
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        auth: oidc
+  oidc:
+    provider:
+      issuer: "https://auth.${SECRET_DOMAIN}"
+    clientID: ${OIDC_CLIENT}
+    clientSecret:
+      name: gateway-oidc
+    scopes: [openid, profile, email, groups]
+    # Keep clear of app paths such as Sonarr's /logout
+    logoutPath: /oauth2/logout

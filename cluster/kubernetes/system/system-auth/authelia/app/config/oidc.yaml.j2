@@ -1,0 +1,34 @@
+---
+# OIDC provider and the gateway clients from cluster.toml auth.gateway_oidc.
+# Authelia merges this file into configuration.yaml (see configMap.extraConfigs
+# in the HelmRelease). Each client lets Envoy log users in for the apps in its
+# namespace; only members of the client's group are allowed.
+identity_providers:
+  oidc:
+    hmac_secret: {{ secret "/secrets/authelia/OIDC_HMAC_SECRET" | msquote }}
+    jwks:
+      - key: {{ secret "/secrets/authelia/OIDC_JWKS_KEY" | mindent 10 "|" | msquote }}
+    authorization_policies:
+#% for client in auth.gateway_oidc %#
+      #{ client.name }#:
+        default_policy: deny
+        rules:
+          - policy: one_factor
+            subject: "group:#{ client.group }#"
+#% endfor %#
+    clients:
+#% for client in auth.gateway_oidc %#
+      - client_id: "#{ client.name }#"
+        client_name: "#{ client.name | title }#"
+        client_secret: {{ secret "/secrets/authelia/OIDC_#{ client.name | upper }#_SECRET_DIGEST" | msquote }}
+        authorization_policy: "#{ client.name }#"
+        consent_mode: implicit
+        redirect_uris:
+#% for app in client.apps %#
+          - "https://#{ app }#.${SECRET_DOMAIN}/oauth2/callback"
+#% endfor %#
+        scopes: [openid, profile, email, groups]
+        response_types: [code]
+        grant_types: [authorization_code]
+        token_endpoint_auth_method: client_secret_basic
+#% endfor %#
