@@ -1,0 +1,22 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: sonarr
+spec:
+  interval: 1h
+  path: ./apps/media/sonarr/app
+  dependsOn:
+    - name: backups
+    - name: media-nfs
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: sonarr
+    namespace: media
+  targetNamespace: media
+  wait: false

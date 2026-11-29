@@ -44,3 +44,21 @@ op_token = "op://Private/Aper-Cluster-ESO_Service-Account/credential"
 [backup]
 # Backblaze B2 region, from the bucket's endpoint (e.g. eu-central-003).
 region = "eu-central-003"
+
+[storage]
+
+nas_ip = "10.90.2.2"
+media_path = "/mnt/Data/Media"
+# The user to use for containers that access the media share
+media_user_id = 568
+media_group_id = 568
+
+[auth]
+# Gateway OIDC: one Authelia client per namespace. Envoy logs users in for
+# every HTTPRoute in that namespace labelled auth=oidc. Only members of
+# `group` get in. Secrets come from the 1Password item <name>-oidc: fields
+# client-secret and client-secret-digest.
+[[auth.gateway_oidc]] 
+name = "media"            # client_id; also the namespace
+group = "media"           # LLDAP group allowed in
+apps = ["sonarr", "radarr", "lidarr"]         # hostnames <app>.<domain> to allow as redirects

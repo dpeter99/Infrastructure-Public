@@ -5,7 +5,13 @@ namespace: media
 
 components:
   - ../../components/common
+  - ../../components/app-template
 
 resources:
   - ./namespace.yaml
+  - ./backups/ks.yaml
   - ./media-nfs/ks.yaml
+  - ./sonarr/ks.yaml
+  - ./lidarr/ks.yaml
+  - ./radarr/ks.yaml
+  - ./oidc/ks.yaml

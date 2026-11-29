@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: oidc
+spec:
+  interval: 1h
+  path: ./apps/media/oidc/app
+  postBuild:
+    substitute:
+      OIDC_CLIENT: media
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: oidc
+    namespace: media
+  targetNamespace: media
