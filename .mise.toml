@@ -20,7 +20,7 @@ pipx = "1.14.0"            # required:template
 gum="2.0.0"
 yq = "4.53.6"
 
-just = "1.58.0"
+just = "1.59.0"
 
 age = "latest"
 sops = "3.13.1"
