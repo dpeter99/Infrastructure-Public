@@ -1,0 +1,76 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    "docker:enableMajor",
+    ":dependencyDashboard",
+  ],
+  dependencyDashboardTitle: "Renovate Dashboard",
+  // Never touch encrypted files; .out is the local render and gitignored
+  ignorePaths: ["**/*.sops.*", ".out/**"],
+
+  // Manifests are makejinja templates: include *.yaml.j2 as well
+  flux: {
+    managerFilePatterns: ["/^cluster/kubernetes/.+\\.ya?ml(\\.j2)?$/"],
+  },
+  "helm-values": {
+    managerFilePatterns: ["/^cluster/kubernetes/.+\\.ya?ml(\\.j2)?$/"],
+  },
+  kubernetes: {
+    managerFilePatterns: ["/^cluster/kubernetes/.+\\.ya?ml(\\.j2)?$/"],
+  },
+  // Bootstrap CRDs pinned outside Flux (prometheus-operator-crds)
+  helmfile: {
+    managerFilePatterns: ["/^cluster/bootstrap/helmfile/.+\\.ya?ml$/"],
+  },
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Talos version for the node config",
+      managerFilePatterns: ["/^cluster/talos/topf\\.yaml\\.j2$/"],
+      matchStrings: ["talosVersion:\\s*(?<currentValue>\\S+)"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "siderolabs/talos",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      description: "Kubernetes version for the node config",
+      managerFilePatterns: ["/^cluster/talos/topf\\.yaml\\.j2$/"],
+      matchStrings: ["kubernetesVersion:\\s*(?<currentValue>\\S+)"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "kubernetes/kubernetes",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+
+  packageRules: [
+    {
+      description: "flux-operator and flux-instance charts move together",
+      matchPackageNames: ["/controlplaneio-fluxcd\\/charts\\/flux-(operator|instance)/"],
+      groupName: "flux-operator",
+    },
+    {
+      description: "Talos node version and talosctl move together",
+      matchDepNames: ["siderolabs/talos", "talosctl"],
+      groupName: "talos",
+    },
+    {
+      description: "Kubernetes node version and kubectl move together",
+      matchDepNames: ["kubernetes/kubernetes", "kubectl"],
+      groupName: "kubernetes",
+    },
+    {
+      description: "Talos/Kubernetes minors need a compatibility check first: approve from the dashboard",
+      matchDepNames: ["siderolabs/talos", "kubernetes/kubernetes", "talosctl", "kubectl"],
+      matchUpdateTypes: ["major", "minor"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: "Longhorn 1.13.0 has replica-rebuild data-loss bugs (TODO.md)",
+      matchPackageNames: ["/longhorn/"],
+      allowedVersions: "!/^1\\.13\\.0$/",
+    },
+  ],
+}
