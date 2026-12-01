@@ -33,7 +33,7 @@ kubectl = "1.36.2"
 "krew:kopiur" = "latest"
 
 helm = "4.2.4"
-helmfile = "1.7.4"
+helmfile = "1.8.6"
 flux2 = "2.9.6"
 
 cilium-cli = "0.20.0"
