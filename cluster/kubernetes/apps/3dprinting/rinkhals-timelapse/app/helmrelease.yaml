@@ -1,0 +1,102 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: rinkhals-timelapse
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: rinkhals-timelapse
+  values:
+    controllers:
+      rinkhals-timelapse:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/aenima1337/rinkhals-timelapse
+              tag: v1.0.1@sha256:73bbebf4c6e0f259a0510422406a360347b6563cf27e4b1b1dbffc1739318fae
+            # The app keeps config.json, snapshots/ and videos/ relative to its
+            # working directory, so run it from the PVC to persist all three.
+            command: ["python", "/app/app.py"]
+            workingDir: /data
+            env:
+              TZ: Etc/UTC  # set to your zone; used in video file names
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /status
+                    port: &port 5005
+                  periodSeconds: 10
+                  timeoutSeconds: 2
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 100Mi
+              limits:
+                # ffmpeg (libx264) needs headroom while rendering
+                memory: 1Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Timelapse
+          gethomepage.dev/group: Apps
+          gethomepage.dev/icon: mdi-timelapse
+          gethomepage.dev/description: 3D print timelapses
+          gethomepage.dev/href: "https://timelapse.${SECRET_DOMAIN}"
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=rinkhals-timelapse"
+        hostnames:
+          - "timelapse.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: system-network
+            sectionName: https
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        storageClass: longhorn
+        retain: true
+        labels:
+          backup: kopiur
+        dataSourceRef:
+          apiGroup: kopiur.home-operations.com
+          kind: Restore
+          name: backups
+        globalMounts:
+          - path: /data
+          # Flask's send_from_directory resolves relative dirs against the app's
+          # root_path (/app), not the working dir, so the UI reads from here.
+          - path: /app/snapshots
+            subPath: snapshots
+          - path: /app/videos
+            subPath: videos
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

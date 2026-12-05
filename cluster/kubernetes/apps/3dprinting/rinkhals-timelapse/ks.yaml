@@ -1,0 +1,21 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rinkhals-timelapse
+spec:
+  interval: 1h
+  path: ./apps/3dprinting/rinkhals-timelapse/app
+  dependsOn:
+    - name: backups
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: rinkhals-timelapse
+    namespace: 3dprinting
+  targetNamespace: 3dprinting
+  wait: false

@@ -10,3 +10,4 @@ resources:
   - ./namespace.yaml
   - ./backups/ks.yaml
   - ./spoolman/ks.yaml
+  - ./rinkhals-timelapse/ks.yaml
