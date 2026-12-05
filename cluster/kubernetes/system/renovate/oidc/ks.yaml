@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: oidc
+spec:
+  interval: 1h
+  path: ./system/renovate/oidc/app
+  postBuild:
+    substitute:
+      OIDC_CLIENT: cluster-dashboards
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: oidc
+    namespace: renovate
+  targetNamespace: renovate

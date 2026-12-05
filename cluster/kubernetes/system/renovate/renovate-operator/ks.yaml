@@ -1,0 +1,36 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: renovate-operator
+spec:
+  interval: 1h
+  path: ./system/renovate/renovate-operator/app
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: renovate-operator
+    namespace: renovate
+  targetNamespace: renovate
+  wait: true
+---
+# RenovateJob needs the operator's CRD, so it waits for the operator
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: renovate-operator-config
+spec:
+  dependsOn:
+    - name: renovate-operator
+  interval: 1h
+  path: ./system/renovate/renovate-operator/config
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: renovate-operator
+    namespace: renovate
+  targetNamespace: renovate

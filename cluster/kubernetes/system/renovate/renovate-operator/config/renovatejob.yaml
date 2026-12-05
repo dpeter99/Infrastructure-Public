@@ -1,0 +1,31 @@
+---
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: renovate-github
+spec:
+  schedule: "5 * * * *"
+  discoveryFilters:
+    - dpeter99/Infrastructure-Public
+  provider:
+    name: github
+  image: ghcr.io/renovatebot/renovate:44.13@sha256:2d8ba2fb08544d8bab53178888989056eb1edafb0e9c368555fafcb3a2f74bc8
+  githubAppReference:
+    secretName: github-app-credentials
+    appIdSecretKey: APP_ID
+    installationIdSecretKey: INSTALL_ID
+    pemSecretKey: PEM
+  extraEnv:
+    # The repo has .renovaterc.json5; skip the onboarding PR, ignore repos without config
+    - name: RENOVATE_ONBOARDING
+      value: "false"
+    - name: RENOVATE_REQUIRE_CONFIG
+      value: required
+    # GitHub creates the commits, so they're verified and authored by the app
+    - name: RENOVATE_PLATFORM_COMMIT
+      value: enabled
+  parallelism: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
