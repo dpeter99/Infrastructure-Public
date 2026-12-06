@@ -14,4 +14,6 @@ resources:
   - ./sonarr/ks.yaml
   - ./lidarr/ks.yaml
   - ./radarr/ks.yaml
+  - ./seerr/ks.yaml
+  - ./jellyfin/ks.yaml
   - ./oidc/ks.yaml
