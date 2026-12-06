@@ -1,0 +1,23 @@
+---
+# Gateway for traffic the router forwards in from the internet. It has its own
+# IP, so a router port forward only reaches the listeners here, never the
+# internal web apps on envoy-internal.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-external
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: "#{ gateways.external }#"
+  listeners:
+    # Incoming Soulseek peer connections for slskd (media namespace)
+    - name: slsk
+      protocol: TCP
+      port: 50300
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - kind: TCPRoute

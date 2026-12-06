@@ -34,6 +34,9 @@ addr = "10.90.2.100"
 [gateways]
 
 internal = "10.96.0.100"
+# Only for ports the router forwards in from the internet (e.g. slskd).
+# Must be an unused IP inside kubernetes.lb_cidr.
+external = "10.96.0.101"
 
 [onepassword]
 # Vault that External Secrets reads from.
@@ -61,7 +64,7 @@ media_group_id = 568
 [[auth.gateway_oidc]] 
 name = "media"            # client_id; also the namespace
 group = "media"           # LLDAP group allowed in
-apps = ["sonarr", "radarr", "lidarr", "prowlarr", "transmission", "profilarr"]       # hostnames <app>.<domain> to allow as redirects
+apps = ["sonarr", "radarr", "lidarr", "prowlarr", "transmission", "profilarr", "slskd"]       # hostnames <app>.<domain> to allow as redirects
 
 [[auth.gateway_oidc]]
 name = "cluster-dashboards"
