@@ -28,5 +28,20 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls
+    # LDAPS for clients outside the cluster (Jellyfin on the NAS): Envoy
+    # terminates TLS with the wildcard cert and forwards plain LDAP to LLDAP.
+    - name: ldaps
+      protocol: TLS
+      port: 636
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - kind: TCPRoute
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: ${SECRET_DOMAIN/./-}-production-tls
 
 

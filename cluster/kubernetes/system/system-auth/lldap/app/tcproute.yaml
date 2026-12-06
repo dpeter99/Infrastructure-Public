@@ -1,0 +1,16 @@
+---
+# LDAPS through the gateway for clients outside the cluster (Jellyfin on the
+# NAS). In-cluster clients such as Authelia use the ClusterIP service directly.
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: lldap-ldaps
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: system-network
+      sectionName: ldaps
+  rules:
+    - backendRefs:
+        - name: lldap
+          port: 3890
