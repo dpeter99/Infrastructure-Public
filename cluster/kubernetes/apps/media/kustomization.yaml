@@ -18,6 +18,7 @@ resources:
   - ./prowlarr/ks.yaml
   - ./flaresolverr/ks.yaml
   - ./profilarr/ks.yaml
+  - ./slskd/ks.yaml
   - ./transmission/ks.yaml
   - ./jellyfin/ks.yaml
   - ./oidc/ks.yaml

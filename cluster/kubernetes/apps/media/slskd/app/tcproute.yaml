@@ -1,0 +1,16 @@
+---
+# Incoming Soulseek peer connections through envoy-external's slsk listener.
+# Forward TCP 50300 on the router to gateways.external for peers to reach it.
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: slskd
+spec:
+  parentRefs:
+    - name: envoy-external
+      namespace: system-network
+      sectionName: slsk
+  rules:
+    - backendRefs:
+        - name: slskd
+          port: 50300
