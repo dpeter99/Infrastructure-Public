@@ -70,6 +70,8 @@ spec:
           gethomepage.dev/description: 3D printer filament
           gethomepage.dev/href: "https://spoolman.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=spoolman"
+          gethomepage.dev/widget.type: spoolman
+          gethomepage.dev/widget.url: http://spoolman.3dprinting.svc.cluster.local:8000
         hostnames:
           - "spoolman.${SECRET_DOMAIN}"
         parentRefs:

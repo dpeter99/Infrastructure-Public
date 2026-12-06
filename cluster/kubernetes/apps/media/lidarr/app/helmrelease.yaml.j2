@@ -31,6 +31,10 @@ spec:
               LIDARR__LOG__DBENABLED: "False"
               LIDARR__LOG__LEVEL: info
               LIDARR__SERVER__PORT: &port 8989
+            # LIDARR__AUTH__APIKEY, from 1Password
+            envFrom:
+              - secretRef:
+                  name: lidarr
             probes:
               liveness:
                 enabled: true
@@ -86,6 +90,10 @@ spec:
           gethomepage.dev/description: Music
           gethomepage.dev/href: "https://lidarr.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=lidarr"
+          # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
+          gethomepage.dev/widget.type: lidarr
+          gethomepage.dev/widget.url: http://lidarr.media.svc.cluster.local:8989
+          gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_LIDARR_API_KEY}}"
         hostnames:
           - "lidarr.${SECRET_DOMAIN}"
         parentRefs:

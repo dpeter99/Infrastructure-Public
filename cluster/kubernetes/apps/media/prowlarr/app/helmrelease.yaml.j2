@@ -31,6 +31,10 @@ spec:
               PROWLARR__LOG__DBENABLED: "False"
               PROWLARR__LOG__LEVEL: info
               PROWLARR__SERVER__PORT: &port 9696
+            # PROWLARR__AUTH__APIKEY, from 1Password
+            envFrom:
+              - secretRef:
+                  name: prowlarr
             probes:
               liveness:
                 enabled: true
@@ -86,6 +90,10 @@ spec:
           gethomepage.dev/description: Indexers
           gethomepage.dev/href: "https://prowlarr.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=prowlarr"
+          # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
+          gethomepage.dev/widget.type: prowlarr
+          gethomepage.dev/widget.url: http://prowlarr.media.svc.cluster.local:9696
+          gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_PROWLARR_API_KEY}}"
         hostnames:
           - "prowlarr.${SECRET_DOMAIN}"
         parentRefs:

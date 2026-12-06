@@ -31,6 +31,10 @@ spec:
               RADARR__LOG__DBENABLED: "False"
               RADARR__LOG__LEVEL: info
               RADARR__SERVER__PORT: &port 8989
+            # RADARR__AUTH__APIKEY, from 1Password
+            envFrom:
+              - secretRef:
+                  name: radarr
             probes:
               liveness:
                 enabled: true
@@ -86,6 +90,10 @@ spec:
           gethomepage.dev/description: Movies
           gethomepage.dev/href: "https://radarr.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=radarr"
+          # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
+          gethomepage.dev/widget.type: radarr
+          gethomepage.dev/widget.url: http://radarr.media.svc.cluster.local:8989
+          gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
         hostnames:
           - "radarr.${SECRET_DOMAIN}"
         parentRefs:

@@ -31,6 +31,10 @@ spec:
               SONARR__LOG__DBENABLED: "False"
               SONARR__LOG__LEVEL: info
               SONARR__SERVER__PORT: &port 8989
+            # SONARR__AUTH__APIKEY, from 1Password
+            envFrom:
+              - secretRef:
+                  name: sonarr
             probes:
               liveness:
                 enabled: true
@@ -86,6 +90,10 @@ spec:
           gethomepage.dev/description: TV shows
           gethomepage.dev/href: "https://sonarr.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=sonarr"
+          # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
+          gethomepage.dev/widget.type: sonarr
+          gethomepage.dev/widget.url: http://sonarr.media.svc.cluster.local:8989
+          gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
         hostnames:
           - "sonarr.${SECRET_DOMAIN}"
         parentRefs:

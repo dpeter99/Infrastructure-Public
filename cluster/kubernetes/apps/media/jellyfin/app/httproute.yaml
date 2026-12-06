@@ -12,6 +12,13 @@ metadata:
     gethomepage.dev/icon: jellyfin.png
     gethomepage.dev/description: Media server (on the NAS)
     gethomepage.dev/href: "https://jellyfin.${SECRET_DOMAIN}"
+    # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret. version 2 is for
+    # Jellyfin 10.12 and later.
+    gethomepage.dev/widget.type: jellyfin
+    gethomepage.dev/widget.url: http://jellyfin.media.svc.cluster.local:8096
+    gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_JELLYFIN_API_KEY}}"
+    gethomepage.dev/widget.version: "2"
+    gethomepage.dev/widget.enableNowPlaying: "true"
 spec:
   hostnames:
     - "jellyfin.${SECRET_DOMAIN}"

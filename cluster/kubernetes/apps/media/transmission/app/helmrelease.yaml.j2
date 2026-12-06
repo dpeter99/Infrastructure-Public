@@ -134,6 +134,10 @@ spec:
           gethomepage.dev/description: Downloads (via VPN)
           gethomepage.dev/href: "https://transmission.${SECRET_DOMAIN}"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=transmission"
+          # RPC auth is off (the gateway's OIDC login protects the UI), so no
+          # username or password
+          gethomepage.dev/widget.type: transmission
+          gethomepage.dev/widget.url: http://transmission.media.svc.cluster.local:9091
         hostnames:
           - "transmission.${SECRET_DOMAIN}"
         parentRefs:
