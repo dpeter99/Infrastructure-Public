@@ -3,6 +3,9 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: media
+  labels:
+    # Gluetun (transmission) needs NET_ADMIN, which "baseline" forbids
+    pod-security.kubernetes.io/enforce: privileged
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
     kopiur.home-operations.com/privileged-movers: "true"

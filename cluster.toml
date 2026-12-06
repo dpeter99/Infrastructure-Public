@@ -61,7 +61,7 @@ media_group_id = 568
 [[auth.gateway_oidc]] 
 name = "media"            # client_id; also the namespace
 group = "media"           # LLDAP group allowed in
-apps = ["sonarr", "radarr", "lidarr"]         # hostnames <app>.<domain> to allow as redirects
+apps = ["sonarr", "radarr", "lidarr", "prowlarr", "transmission"]       # hostnames <app>.<domain> to allow as redirects
 
 [[auth.gateway_oidc]]
 name = "cluster-dashboards"
