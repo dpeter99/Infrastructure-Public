@@ -18,7 +18,7 @@ pipx = "1.14.0"            # required:template
 "pipx:makejinja" = "2.8.2" # required:template
 
 gum="2.0.2"
-yq = "4.53.6"
+yq = "4.54.3"
 
 just = "1.59.0"
 
