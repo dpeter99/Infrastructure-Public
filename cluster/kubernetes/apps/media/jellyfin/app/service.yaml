@@ -1,0 +1,11 @@
+---
+# No selector: the endpoints come from endpointslice.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+spec:
+  ports:
+    - name: http
+      port: 8096
+      protocol: TCP

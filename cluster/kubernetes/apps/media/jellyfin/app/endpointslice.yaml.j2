@@ -1,0 +1,19 @@
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: jellyfin-nas
+  labels:
+    kubernetes.io/service-name: jellyfin
+    # Hand-managed, so the EndpointSlice controller leaves it alone
+    endpointslice.kubernetes.io/managed-by: flux
+addressType: IPv4
+ports:
+  - name: http
+    port: 30013  # the TrueNAS Jellyfin app's web port
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "#{ storage.nas_ip }#"
+    conditions:
+      ready: true
