@@ -10,7 +10,7 @@ spec:
     operation: copy
   url: oci://ghcr.io/mogenius/helm-charts/renovate-operator
   ref:
-    tag: 6.0.0
+    tag: 6.10.0
   # Only accept charts signed by the operator's own release workflow
   verify:
     provider: cosign
