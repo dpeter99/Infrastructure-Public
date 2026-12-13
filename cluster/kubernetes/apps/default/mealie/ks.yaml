@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mealie
+spec:
+  path: ./apps/default/mealie/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: mealie
+    namespace: default
+  dependsOn:
+    - name: longhorn
+      namespace: system-longhorn
+  prune: true
+  wait: false
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+    substitute:
+      APP: mealie
+      CAPACITY: 100Mi
+  targetNamespace: default
