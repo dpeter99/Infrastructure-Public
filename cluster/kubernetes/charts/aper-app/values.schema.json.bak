@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "aper-app values",
+  "type": "object",
+  "properties": {
+    "containers": {
+      "description": "The app's containers.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["image", "tag"],
+        "properties": {
+          "name": {
+            "description": "Container name. Default: app.",
+            "type": "string"
+          },
+          "image": {
+            "description": "Image repository, e.g. ghcr.io/home-operations/sonarr.",
+            "type": "string",
+            "minLength": 1
+          },
+          "tag": {
+            "description": "Image tag, with a pinned digest: \"5.0.0.3041@sha256:...\". Quote it in YAML.",
+            "type": "string",
+            "minLength": 1
+          },
+          "env": {
+            "description": "Env vars, name: value. Values are rendered as quoted strings and win over the arr defaults.",
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean"]
+            }
+          },
+          "arr": {
+            "description": "Standard *arr env vars (<APP>__APP__*, __AUTH__*, __LOG__*, __SERVER__PORT).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["app", "port"],
+            "properties": {
+              "app": {
+                "description": "The *arr app, used as the env prefix: sonarr, radarr, lidarr, prowlarr, ...",
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "description": "The port the app listens on (<APP>__SERVER__PORT).",
+                "type": "integer"
+              }
+            }
+          },
+          "probes": {
+            "description": "HTTP liveness, readiness and startup probes. With arr, {} is enough: path defaults to /ping and port to arr.port.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "description": "HTTP GET path, e.g. /ping or /health.",
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "description": "Port to probe.",
+                "type": "integer"
+              }
+            }
+          },
+          "resources": {
+            "description": "CPU/memory requests and a memory limit. No CPU limit, so apps can burst.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cpu": {
+                "description": "CPU request, e.g. 100m. Default 10m.",
+                "type": "string",
+                "pattern": "^[0-9.]+m?$"
+              },
+              "memory": {
+                "description": "Memory request, e.g. 256Mi. Default 64Mi.",
+                "type": "string",
+                "pattern": "^[0-9]+(Ki|Mi|Gi)$"
+              },
+              "memoryLimit": {
+                "description": "Memory limit; the container is killed above it. Default 512Mi.",
+                "type": "string",
+                "pattern": "^[0-9]+(Ki|Mi|Gi)$"
+              }
+            }
+          },
+          "api_key": {
+            "description": "1Password item whose \"credential\" field is the API key. Loaded as <APP>__AUTH__APIKEY with arr, otherwise as API_KEY.",
+            "type": "string",
+            "minLength": 1
+          },
+          "securityContext": {
+            "description": "Keys that replace containerSecurityContext's for this container (whole keys: capabilities replaces capabilities).",
+            "type": "object"
+          }
+        }
+      }
+    },
+    "port": {
+      "description": "The app's HTTP port, for its Service and route. Default: the first container's arr.port.",
+      "type": "integer"
+    },
+    "domain": {
+      "description": "Cluster domain the route lives under. Set `domain: ${SECRET_DOMAIN}` in the HelmRelease.",
+      "type": "string"
+    },
+    "route": {
+      "description": "HTTPRoute on envoy-internal at https://<subdomain>.<domain>. Set to {} for the defaults; leave out for no route.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "subdomain": {
+          "description": "Default: the release name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "oidc": {
+          "description": "Put the route behind the gateway's OIDC login (label auth=oidc).",
+          "type": "boolean"
+        },
+        "homepage": {
+          "description": "List the app on Homepage (gethomepage.dev annotations on the route).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["group"],
+          "properties": {
+            "group": {
+              "description": "Dashboard section, e.g. Media.",
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "description": "Default: the release name, capitalised.",
+              "type": "string"
+            },
+            "icon": {
+              "description": "Default: <release>.png (dashboard-icons name), or a URL / mdi-* / si-* icon.",
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "widget": {
+              "description": "Homepage widget type, e.g. sonarr, seerr, transmission. URL is the in-cluster Service; key {{HOMEPAGE_VAR_<TYPE>_API_KEY}} is added when a container has api_key.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "persistence": {
+      "description": "Volumes, keyed by name. The fields set pick the kind: size (new Longhorn PVC), existingClaim, secret, configMap, or none of these for an emptyDir.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "anyOf": [
+          {
+            "type": "object",
+            "description": "Makes a Longhorn PVC of this size, e.g. 2Gi. Named after the release for \"config\" (like app-template), otherwise <release>-<name>.",
+            "properties": {
+              "type": { "const": "pvc" },
+              "size": { "type": "string", "pattern": "^[0-9]+(Mi|Gi|Ti)$"},
+              "backup": {
+                "description": "With size: kopiur backs the PVC up, and restores the latest backup when it is first created. Default true.",
+                "type": "boolean"
+              }
+            },
+            "required": ["type", "size"]
+          },
+          {
+            "type": "object",
+            "description": "Mount a PVC made elsewhere, e.g. media.",
+            "properties": {
+              "type": { "const": "existingClaim" },
+              "name": { "type": "string"}
+            },
+            "required": ["type", "size"]
+          },
+          {
+            "type": "object",
+            "description": "Mount a PVC made elsewhere, e.g. media.",
+            "properties": {
+              "type": { "const": "tmp" }
+            },
+            "required": ["type", "size"]
+          }
+        ],
+        "properties": {
+          "type": {
+            "enum": ["pvc", "existingClaim", "tmp"]
+          },
+          "path": {
+            "description": "Where to mount it in the container(s).",
+            "type": "string",
+            "pattern": "^/"
+          },
+          "subPath": {
+            "description": "Mount only this file or folder of the volume.",
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "containers": {
+            "description": "Container names to mount it in. Default: all containers.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "claimName": {
+            "description": "With size: override the PVC's name.",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Mount this Secret's keys as files.",
+            "type": "string"
+          },
+          "configMap": {
+            "description": "Mount this ConfigMap's keys as files.",
+            "type": "string"
+          },
+          "memory": {
+            "description": "emptyDir only: back it with RAM (e.g. /dev/shm for Chromium).",
+            "type": "boolean"
+          },
+          "sizeLimit": {
+            "description": "emptyDir only: size limit, e.g. 1Gi.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "strategy": {
+      "description": "Deployment strategy.",
+      "type": "string",
+      "enum": ["Recreate", "RollingUpdate"]
+    },
+    "containerSecurityContext": {
+      "description": "Every container's securityContext (Kubernetes SecurityContext); a container's own securityContext replaces keys of it.",
+      "type": "object"
+    },
+    "podSecurityContext": {
+      "description": "Pod securityContext (Kubernetes PodSecurityContext).",
+      "type": "object"
+    }
+  }
+}

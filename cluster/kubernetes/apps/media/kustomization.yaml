@@ -10,6 +10,7 @@ components:
 resources:
   - ./namespace.yaml
   - ./backups/ks.yaml
+  - ./bazarr/ks.yaml
   - ./media-nfs/ks.yaml
   - ./sonarr/ks.yaml
   - ./lidarr/ks.yaml

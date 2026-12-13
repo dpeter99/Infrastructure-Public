@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=../../../../charts/aper-app/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bazarr
+spec:
+  interval: 1h
+  chartRef:
+    kind: ExternalArtifact
+    name: aper-app
+    namespace: flux-system
+  values:
+    containers:
+      # Bazarr is not a Servarr app: it takes no <APP>__SECTION__KEY settings
+      # from env (only config.yaml), so no `arr`. The image reads just
+      # BAZARR__PORT (default 6767) and runs bazarr.py --port with it.
+      - image: "ghcr.io/home-operations/bazarr"
+        tag: "1.6.2@sha256:6c40dfa683f767d28d1dc502837ed0a5a57682a84231f03e704e2b3f61b25a46"
+        probes:
+          # Unauthenticated; returns {"status": "OK"}
+          path: /api/system/ping
+          port: 6767
+        env:
+          TZ: "Etc/UTC"
+
+    port: 6767
+
+    domain: ${SECRET_DOMAIN}
+    route:
+      subdomain: bazarr
+      oidc: true
+      homepage:
+        group: Media
+        description: Subtitles
+        widget: bazarr
+        # Bazarr makes its own key; copy it to 1Password "bazarr"
+        widgetKey: true
+
+    persistence:
+      config:
+        type: pvc
+        size: 2Gi
+        path: /config
+      media:
+        type: existingClaim
+        claimName: media
+        path: /media
+      tmp:
+        type: tmp
+        path: /tmp
+
+    strategy: Recreate
+
+    # Owner of the NAS media dataset, like the real Sonarr
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 568
+      runAsGroup: 568
+      fsGroup: 568
+      fsGroupChangePolicy: OnRootMismatch

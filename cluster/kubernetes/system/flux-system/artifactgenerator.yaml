@@ -46,3 +46,21 @@ spec:
         - from: "@repo/components/**"
           to: "@artifact/components/"
           optional: true
+---
+apiVersion: source.extensions.fluxcd.io/v1beta1
+kind: ArtifactGenerator
+metadata:
+  name: charts
+spec:
+  sources:
+    - alias: repo
+      kind: OCIRepository
+      name: flux-system
+  pathPattern: "@repo/charts/{chart}"
+  artifacts:
+    - name: "{chart}"
+      namespace: "flux-system"
+      originRevision: "@repo"
+      copy:
+        - from: "@repo/charts/{chart}/**"
+          to: "@artifact/{chart}/"

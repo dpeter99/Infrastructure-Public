@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema#",
+  "title": "aper-app values",
+  "type": "object",
+  "properties": {
+    "podSecurityContext": {
+      "description": "Pod securityContext (Kubernetes PodSecurityContext).",
+      "type": "object"
+    },
+    "containers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["image", "tag"],
+        "properties": {
+          "name": {
+            "description": "Container name. Default: app.",
+            "type": "string"
+          },
+          "image": {
+            "description": "Image repository, e.g. ghcr.io/home-operations/sonarr.",
+            "type": "string",
+            "minLength": 1
+          },
+          "tag": {
+            "description": "Image tag, with a pinned digest: \"5.0.0.3041@sha256:...\". Quote it in YAML.",
+            "type": "string",
+            "minLength": 1
+          },
+          "securityContext": {
+            "description": "This container's securityContext (Kubernetes SecurityContext). Replaces containerSecurityContext whole.",
+            "type": "object"
+          },
+          "resources": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cpu": { "description": "CPU request. Default 10m.", "type": "string" },
+              "memory": { "description": "Memory request. Default 64Mi.", "type": "string" },
+              "memoryLimit": { "description": "Memory limit. Default 512Mi.", "type": "string" }
+            }
+          },
+          "arr": {
+            "type": "object",
+            "properties": {
+              "app": { "type": "string" },
+              "port": { "type": "number" }
+            }
+          },
+          "api_key": { "type": "string" },
+          "probes": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" }
+            }
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "persistence": {
+      "description": "Volumes, keyed by name. type: pvc (new Longhorn PVC, backed up), existingClaim (a PVC made elsewhere) or tmp (emptyDir).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "unevaluatedProperties": false,
+        "required": ["type", "path"],
+        "properties": {
+          "type": { "enum": ["pvc", "existingClaim", "tmp"] },
+          "path": {
+            "description": "Where to mount it in the container(s).",
+            "type": "string",
+            "pattern": "^/"
+          },
+          "subPath": {
+            "description": "Mount only this file or folder of the volume.",
+            "type": "string"
+          },
+          "containers": {
+            "description": "Container names to mount it in. Default: all containers.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["size"],
+            "properties": {
+              "type": { "const": "pvc" },
+              "size": { "type": "string", "pattern": "^[0-9]+(Mi|Gi|Ti)$" },
+              "claimName": { "description": "Default: the release name for config, else <release>-<name>.", "type": "string" }
+            }
+          },
+          {
+            "required": ["claimName"],
+            "properties": {
+              "type": { "const": "existingClaim" },
+              "claimName": { "description": "The PVC to mount, e.g. media.", "type": "string" }
+            }
+          },
+          {
+            "properties": {
+              "type": { "const": "tmp" },
+              "size": { "description": "Optional size limit.", "type": "string", "pattern": "^[0-9]+(Mi|Gi|Ti)$" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

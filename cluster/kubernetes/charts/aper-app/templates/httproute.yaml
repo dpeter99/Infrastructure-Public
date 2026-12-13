@@ -1,0 +1,33 @@
+{{- /* https://<subdomain>.<domain> on envoy-internal, to the app's Service.
+       Made when `route` is set; `route: {}` takes all the defaults. */}}
+{{- if hasKey .Values "route" }}
+{{- $route := .Values.route | default dict }}
+{{- $port := include "aper-app.port" . | required "route needs a port: set `port`, or arr.port on a container" }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "aper-app.name" . }}
+  labels:
+    {{- include "aper-app.labels" . | nindent 4 }}
+    {{- if $route.oidc }}
+    # The gateway's OIDC login (media namespace: the "media" client)
+    auth: oidc
+    {{- end }}
+  {{- with $route.homepage }}
+  # Homepage discovers apps from these (_homepage.tpl)
+  annotations:
+    {{- include "aper-app.homepageAnnotations" (list . $ $port) | nindent 4 }}
+  {{- end }}
+spec:
+  hostnames:
+    - {{ include "aper-app.host" . | quote }}
+  parentRefs:
+    - name: envoy-internal
+      namespace: system-network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: {{ include "aper-app.name" . }}
+          port: {{ $port }}
+{{- end }}

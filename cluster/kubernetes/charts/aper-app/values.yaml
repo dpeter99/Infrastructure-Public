@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=./values.schema.json
+---
+# Values for one app. Resources are named after the Helm release.
+# values.schema.json describes the same fields; Helm checks values against it.
+
+# -- The app's containers. Each entry:
+#   name:    container name (default "app")
+#   image:   image repository, e.g. ghcr.io/home-operations/sonarr
+#   tag:     image tag, with a pinned digest: "5.0.0.3041@sha256:..."
+#            Quote it: an unquoted 1.10 is read as the number 1.1
+#   env:     env vars, name: value. Values are always quoted as strings.
+#   arr:     turns on the standard *arr env vars (<APP>__APP__THEME,
+#            __AUTH__METHOD: External, __LOG__*, __SERVER__PORT, ...)
+#              app:  sonarr, radarr, lidarr, prowlarr, ... (the env prefix)
+#              port: the port the app listens on
+#   probes:  HTTP liveness, readiness and startup probes (startup allows 300s)
+#              path: HTTP GET path (default /ping with `arr`)
+#              port: port to probe (default arr.port)
+#            With `arr`, `probes: {}` is enough.
+#   resources: requests and a memory limit (no CPU limit, so apps can burst)
+#              cpu:         CPU request (default 10m)
+#              memory:      memory request (default 64Mi)
+#              memoryLimit: memory limit, killed above it (default 512Mi)
+#   api_key: 1Password item whose "credential" field is the API key. Creates an
+#            ExternalSecret <release>-<name>-api-key and loads it as
+#            <APP>__AUTH__APIKEY with `arr`, otherwise as API_KEY.
+#   securityContext: replaces containerSecurityContext whole for this
+#            container, e.g. for gluetun:
+#              allowPrivilegeEscalation: false
+#              capabilities: { add: ["NET_ADMIN"] }
+#
+# containers:
+#   - image: ghcr.io/home-operations/sonarr
+#     tag: "5.0.0.3041@sha256:..."
+#     arr:
+#       app: sonarr
+#       port: 8989
+#     api_key: sonarr
+#     probes: {}
+#     resources:
+#       cpu: 100m
+#       memory: 256Mi
+#       memoryLimit: 2Gi
+#     env:
+#       TZ: Etc/UTC
+containers: []
+
+# -- The app's HTTP port. Makes the Service <release>:<port>, which the route
+# and other apps use. Default: the first container's arr.port.
+# port: 8989
+
+# -- Cluster domain the route lives under. Required with `route`.
+# Set it in the HelmRelease: `domain: ${SECRET_DOMAIN}`
+domain: ""
+
+# -- HTTPRoute on envoy-internal at https://<subdomain>.<domain>, to the
+# Service. Leave out for no route; `route: {}` for the defaults.
+#   subdomain: default: the release name
+#   oidc:      true to put it behind the gateway's OIDC login
+#   homepage:  list the app on Homepage
+#     group:       dashboard section (required)
+#     description: shown under the name
+#     name:        default: release name, capitalised
+#     icon:        default: <release>.png
+#     widget:      widget type (sonarr, seerr, ...). URL is the in-cluster
+#                  Service; with a container `api_key`, key is
+#                  {{HOMEPAGE_VAR_<TYPE>_API_KEY}} from Homepage's own secret.
+#     widgetKey:   true to add that key without a container `api_key`, for
+#                  apps that make their own key (bazarr)
+#
+# route:
+#   subdomain: sonarr
+#   oidc: true
+#   homepage:
+#     group: Media
+#     description: TV shows
+#     widget: sonarr
+
+# -- Volumes, keyed by name. `type` picks the kind:
+#   pvc            new Longhorn PVC of `size`. Named after the release for
+#                  "config" (like app-template did), else <release>-<name>;
+#                  `claimName` overrides. kopiur backs it up and restores the
+#                  latest backup when it is first created.
+#   existingClaim  the PVC `claimName`, made elsewhere
+#   tmp            emptyDir scratch space; `size` caps it
+# Every entry: `path` (required), `subPath`, and `containers` (names to mount
+# into; default all).
+#
+# persistence:
+#   config:
+#     type: pvc
+#     size: 2Gi
+#     path: /config
+#   media:
+#     type: existingClaim
+#     claimName: media
+#     path: /media
+#   tmp:
+#     type: tmp
+#     path: /tmp
+persistence: {}
+
+# -- Deployment strategy: Recreate (default, for ReadWriteOnce volumes) or
+# RollingUpdate.
+strategy: Recreate
+
+# -- Every container's securityContext (Kubernetes SecurityContext), unless
+# it sets its own `securityContext`. Read-only root filesystem: apps
+# write only to mounted volumes (/config, /tmp emptyDir, ...).
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# -- Pod securityContext (Kubernetes PodSecurityContext). Replaced as a whole
+# map key by key: set runAsUser etc. to 568 for apps on the media share.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch

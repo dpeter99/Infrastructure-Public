@@ -23,6 +23,7 @@ render:
 
 mod? talos ".out/talos"
 mod? bootstrap ".out/bootstrap"
+mod charts "cluster/kubernetes/charts"
 
 
 [private]
@@ -98,6 +99,39 @@ verify:
         fi
     done < <(find "{{ out_dir }}" -name '*.sops.yaml' -print0)
     just log info "No decrypted sops files in {{ out_dir }}"
+
+
+# Authelia stores only the digest; the client (e.g. Envoy) gets the plaintext.
+# Both come from one `authelia crypto hash generate` run with the image the
+# cluster runs. Values reach `op` on stdin, never argv or disk.
+[doc('Create the 1Password item <name>-oidc with an OIDC client secret and its Authelia digest')]
+oidc-client name:
+    vault="$(yq -p toml -o yaml '.onepassword.vault' cluster.toml)"
+    item="{{ name }}-oidc"
+    if op item get "$item" --vault "$vault" > /dev/null 2>&1; then
+        just log fatal "Item already exists; delete it first to rotate the secret" item "$item" vault "$vault"
+    fi
+    tag="$(yq '.spec.values.image.tag' cluster/kubernetes/system/system-auth/authelia/app/helmrelease.yaml)"
+    image="ghcr.io/authelia/authelia:$tag"
+    just log info "Generating client secret" image "$image"
+
+    out="$(podman run --rm --network=none "$image" authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986)"
+    secret="$(awk -F': ' '/^Random Password:/ {print $2}' <<< "$out")"
+    digest="$(awk -F': ' '/^Digest:/ {print $2}' <<< "$out")"
+    unset out
+    if [ -z "$secret" ] || [ -z "$digest" ]; then
+        just log fatal "Could not parse the authelia output"
+    fi
+    secret="$secret" digest="$digest" title="$item" jq -n '{
+        title: env.title,
+        # A secure note has no required built-in fields, unlike PASSWORD
+        category: "SECURE_NOTE",
+        fields: [
+            {id: "client-secret", label: "client-secret", type: "CONCEALED", value: env.secret},
+            {id: "client-secret-digest", label: "client-secret-digest", type: "CONCEALED", value: env.digest}
+        ]
+    }' | op item create --vault "$vault" > /dev/null
+    just log info "Created 1Password item" item "$item" vault "$vault"
 
 
 [doc('Render the manifests and push them as an OCI artifact for Flux to reconcile')]

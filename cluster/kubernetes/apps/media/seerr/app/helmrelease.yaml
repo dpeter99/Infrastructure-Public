@@ -89,7 +89,7 @@ spec:
           # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
           gethomepage.dev/widget.type: seerr
           gethomepage.dev/widget.url: http://seerr.media.svc.cluster.local:5055
-          gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_SEERR_API_KEY}}"
+          # gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_SEERR_API_KEY}}"
         hostnames:
           - "seerr.${SECRET_DOMAIN}"
         parentRefs:
