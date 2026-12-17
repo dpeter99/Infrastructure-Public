@@ -1,6 +1,0 @@
-.git/
-.idea/
-.vscode/
-*.tmproj
-tests/
-test-values.yaml

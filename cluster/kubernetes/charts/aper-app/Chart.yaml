@@ -1,7 +1,0 @@
----
-apiVersion: v2
-name: aper-app
-description: The cluster's app chart. One app per release, with the cluster's defaults built in.
-type: application
-version: 0.1.0
-kubeVersion: ">=1.29.0-0"
