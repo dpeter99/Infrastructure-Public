@@ -71,6 +71,20 @@ def webhook_token(file_path: str = 'flux-webhook-token.txt') -> str:
     return _read_stripped(file_path)
 
 
+# Return ./<app>/ks.yaml for every app folder in folder (relative to the repo
+# root), sorted. Lets a namespace's kustomization.yaml list its apps without
+# naming them, so local-only apps (in .git/info/exclude) stay out of git.
+def app_kustomizations(folder: str) -> list[str]:
+    path = Path(folder)
+    if not path.is_dir():
+        raise FileNotFoundError(f"No such folder: {folder}")
+    return sorted(
+        f"./{app.name}/ks.yaml"
+        for app in path.iterdir()
+        if app.is_dir() and ((app / 'ks.yaml').exists() or (app / 'ks.yaml.j2').exists())
+    )
+
+
 # Run sops with args (and optional stdin), returning stdout
 def _sops(args: list[str], stdin: str | None = None) -> str:
     result = subprocess.run(['sops', *args], input=stdin, capture_output=True, text=True)
@@ -106,6 +120,7 @@ class Plugin(makejinja.plugin.Plugin):
     def functions(self) -> makejinja.plugin.Functions:
         return [
             age_key,
+            app_kustomizations,
             docker_config_json,
             webhook_token,
             self.cluster_data,

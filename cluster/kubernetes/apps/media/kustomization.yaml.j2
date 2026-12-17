@@ -1,0 +1,16 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+
+components:
+  - ../../components/common
+  - ../../components/app-template
+
+# Every <app>/ks.yaml in this folder, found at render time. Local-only apps
+# (listed in .git/info/exclude) are included without being named in git.
+resources:
+  - ./namespace.yaml
+#% for ks in app_kustomizations('cluster/kubernetes/apps/media') %#
+  - #{ ks }#
+#% endfor %#
