@@ -16,7 +16,8 @@ metadata:
     # Jellyfin 10.12 and later.
     gethomepage.dev/widget.type: jellyfin
     gethomepage.dev/widget.url: http://jellyfin.media.svc.cluster.local:8096
-    # gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_JELLYFIN_API_KEY}}"
+    # A plain manifest, not Helm: no escaping needed
+    gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_JELLYFIN_API_KEY}}"
     gethomepage.dev/widget.version: "2"
     gethomepage.dev/widget.enableNowPlaying: "true"
 spec:

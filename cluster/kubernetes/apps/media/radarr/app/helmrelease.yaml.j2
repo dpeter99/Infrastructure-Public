@@ -93,7 +93,8 @@ spec:
           # Homepage fills {{HOMEPAGE_VAR_*}} from its own secret
           gethomepage.dev/widget.type: radarr
           gethomepage.dev/widget.url: http://radarr.media.svc.cluster.local:8989
-          # gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
+          # app-template runs values through Helm's tpl: this prints a literal {{...}}
+          gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_RADARR_API_KEY}}" }}'
         hostnames:
           - "radarr.${SECRET_DOMAIN}"
         parentRefs:
