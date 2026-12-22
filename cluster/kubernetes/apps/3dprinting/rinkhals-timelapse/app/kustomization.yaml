@@ -4,3 +4,9 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+configMapGenerator:
+  - name: rinkhals-timelapse-patch
+    files:
+      - ./patch/run.py
+generatorOptions:
+  disableNameSuffixHash: true

@@ -12,6 +12,9 @@ spec:
   values:
     controllers:
       rinkhals-timelapse:
+        annotations:
+          # Roll the pod when the app.py patch ConfigMap changes
+          reloader.stakater.com/auto: "true"
         strategy: Recreate
         containers:
           app:
@@ -20,7 +23,8 @@ spec:
               tag: v1.0.1@sha256:73bbebf4c6e0f259a0510422406a360347b6563cf27e4b1b1dbffc1739318fae
             # The app keeps config.json, snapshots/ and videos/ relative to its
             # working directory, so run it from the PVC to persist all three.
-            command: ["python", "/app/app.py"]
+            # run.py patches upstream app.py's end-of-print render loop (see patch/run.py).
+            command: ["python", "/patch/run.py"]
             workingDir: /data
             env:
               TZ: Etc/UTC  # set to your zone; used in video file names
@@ -96,6 +100,12 @@ spec:
             subPath: snapshots
           - path: /app/videos
             subPath: videos
+      patch:
+        type: configMap
+        name: rinkhals-timelapse-patch
+        globalMounts:
+          - path: /patch
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:
