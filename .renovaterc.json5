@@ -52,11 +52,6 @@
       groupName: "flux-operator",
     },
     {
-      description: "Envoy Gateway controller and its CRDs chart move together",
-      matchPackageNames: ["/envoyproxy\\/gateway(-crds)?-helm/"],
-      groupName: "envoy-gateway",
-    },
-    {
       description: "Talos node version and talosctl move together",
       matchDepNames: ["siderolabs/talos", "talosctl"],
       groupName: "talos",

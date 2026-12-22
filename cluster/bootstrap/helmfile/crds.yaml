@@ -19,9 +19,7 @@ bases:
   - default.yaml
 
 releases:
-  # Same chart and values as Flux's envoy-gateway-crds release, which takes
-  # these CRDs over and upgrades them afterwards
-  - name: envoy-gateway-crds
+  - name: envoy-gateway
     namespace: system-network
     inherit:
       - template: default

@@ -15,8 +15,6 @@ spec:
   targetNamespace: system-network
   dependsOn:
     - name: coredns
-    # CRDs upgrade before the controller
-    - name: envoy-gateway-crds
   wait: false
   sourceRef:
     kind: ExternalArtifact

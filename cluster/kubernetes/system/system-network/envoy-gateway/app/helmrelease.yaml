@@ -8,12 +8,13 @@ spec:
     kind: OCIRepository
     name: envoy-gateway
   interval: 1h
-  # CRDs belong to the envoy-gateway-crds release. The chart's crds subchart
-  # stays enabled only for the Gateway API safe-upgrade policy in its templates.
+  # The Gateway API and Envoy CRDs ship in the chart's crds/ folder, which Helm
+  # never upgrades on its own. Flux applies them before the templates, so a
+  # chart bump upgrades the CRDs ahead of the controller.
   install:
-    crds: Skip
+    crds: CreateReplace
   upgrade:
-    crds: Skip
+    crds: CreateReplace
   values:
     global:
       imageRegistry: mirror.gcr.io
