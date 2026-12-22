@@ -1,0 +1,14 @@
+---
+# Keep on the same version as envoy-gateway/app/ocirepository.yaml (Renovate groups them)
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: envoy-gateway-crds
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 1.9.2
+  url: oci://mirror.gcr.io/envoyproxy/gateway-crds-helm

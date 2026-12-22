@@ -1,0 +1,47 @@
+---
+# Gateway API and Envoy Gateway CRDs. The gateway-helm chart ships them in a
+# crds/ folder, which Helm never upgrades; this chart has them as templates,
+# so a version bump here upgrades them before envoy-gateway's controller.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway-crds
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: envoy-gateway-crds
+  interval: 1h
+  values:
+    crds:
+      gatewayAPI:
+        enabled: true
+        # TCPRoute (slskd, LDAPS) is experimental-only
+        channel: experimental
+      envoyGateway:
+        enabled: true
+  postRenderers:
+    - kustomize:
+        patches:
+          # Removing this release must never delete the CRDs, and with them
+          # every Gateway, route and policy in the cluster
+          - target:
+              kind: CustomResourceDefinition
+            patch: |
+              - op: add
+                path: /metadata/annotations/helm.sh~1resource-policy
+                value: keep
+          # The envoy-gateway release already owns the Gateway API safe-upgrade
+          # policy; rendering it here too would make the two releases fight
+          # over it, and an upgrade of one could delete the other's copy
+          - patch: |
+              $patch: delete
+              apiVersion: admissionregistration.k8s.io/v1
+              kind: ValidatingAdmissionPolicy
+              metadata:
+                name: safe-upgrades.gateway.networking.k8s.io
+          - patch: |
+              $patch: delete
+              apiVersion: admissionregistration.k8s.io/v1
+              kind: ValidatingAdmissionPolicyBinding
+              metadata:
+                name: safe-upgrades.gateway.networking.k8s.io

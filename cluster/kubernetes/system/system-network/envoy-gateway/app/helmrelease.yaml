@@ -8,6 +8,12 @@ spec:
     kind: OCIRepository
     name: envoy-gateway
   interval: 1h
+  # CRDs belong to the envoy-gateway-crds release. The chart's crds subchart
+  # stays enabled only for the Gateway API safe-upgrade policy in its templates.
+  install:
+    crds: Skip
+  upgrade:
+    crds: Skip
   values:
     global:
       imageRegistry: mirror.gcr.io
